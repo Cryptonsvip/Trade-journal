@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spot Crypto Toolkit</title>
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#12241d;--line:#cbd8d1;--main:#0f6b4f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1a15;--card:#16261f;--ink:#e6f0eb;--line:#2c4238;--main:#3fbf92;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+input,select,textarea{width:100%;padding:10px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px}
+label{display:block;margin:10px 0}
+label.chk input{width:auto;margin-inline-end:8px}
+button,.btn{display:inline-block;padding:9px 14px;margin:8px 6px 0 0;border:0;border-radius:6px;background:var(--main);color:var(--card);font:inherit;text-decoration:none;cursor:pointer}
+.box{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px;white-space:pre-line}
+</style>
+</head>
+<body>
+<main>
+<select id="lang" aria-label="Language"><option value="0">English</option><option value="1">اردو</option><option value="2">العربية</option><option value="3">Русский</option><option value="4">中文</option></select>
+<h1 id="h"></h1>
+<select id="tool" aria-label="Tool"></select>
+<div id="view"></div>
+<a class="btn" id="ch" href="https://t.me/TradeWith_Shah" target="_blank" rel="noopener"></a>
+<button id="share"></button>
+</main>
+<script>
+const D={
+title:'Spot crypto toolkit|اسپاٹ کرپٹو ٹول کٹ|أدوات العملات الرقمية الفورية|Инструменты для спот-крипто|现货加密工具箱',
+join:'Join Telegram channel|ٹیلیگرام چینل جوائن کریں|انضم إلى قناة تيليجرام|Telegram-канал|加入 Telegram 频道',
+share:'Copy link|لنک کاپی کریں|انسخ الرابط|Копировать ссылку|复制链接',
+journal:'Trade journal|ٹریڈ جرنل|سجل التداول|Дневник сделок|交易日志',
+pl:'Profit/Loss and break-even|نفع نقصان اور بریک ایون|الربح والخسارة ونقطة التعادل|Прибыль и безубыточность|盈亏与保本价',
+dca:'DCA calculator|DCA کیلکولیٹر|حاسبة متوسط التكلفة|DCA-калькулятор|定投计算器',
+zakat:'Zakat calculator|زکوٰۃ کیلکولیٹر|حاسبة الزكاة|Калькулятор закята|天课计算器',
+pur:'Purification calculator|تطہیر (صدقہ) کیلکولیٹر|حاسبة التطهير|Калькулятор очищения дохода|收入净化计算器',
+size:'Spot position size|اسپاٹ پوزیشن سائز|حجم الصفقة الفورية|Размер спот-позиции|现货仓位计算',
+fomo:'FOMO check|FOMO چیک|فحص الخوف من فوات الفرصة|Проверка FOMO|FOMO 自测',
+scam:'Scam checker|اسکیم چیکر|كاشف الاحتيال|Проверка на скам|诈骗检测',
+halal:'Screening checklist|اسکریننگ چیک لسٹ|قائمة الفحص الشرعي|Шариатская проверка|合规筛查清单',
+quiz:'Crypto terms quiz|کرپٹو اصطلاحات کوئز|اختبار المصطلحات|Тест по терминам|术语测验',
+coin:'Coin|کوائن|العملة|Монета|币种',
+qty:'Quantity|مقدار|الكمية|Количество|数量',
+entry:'Buy price|خرید قیمت|سعر الشراء|Цена покупки|买入价',
+exit:'Sell price (empty if open)|فروخت قیمت (کھلی ہو تو خالی)|سعر البيع (فارغ إن كانت مفتوحة)|Цена продажи (пусто, если открыта)|卖出价（未平仓留空）',
+why:'Reason|وجہ|السبب|Причина|理由',
+save:'Save|محفوظ کریں|حفظ|Сохранить|保存',
+del:'Delete|حذف کریں|حذف|Удалить|删除',
+close:'Close trade|ٹریڈ بند کریں|إغلاق الصفقة|Закрыть сделку|平仓',
+fee:'Fee % per side|فیس ٪ (ہر طرف)|الرسوم ٪ لكل عملية|Комиссия % за сделку|单边手续费 %',
+cur:'Price currency|قیمت کی کرنسی|عملة السعر|Валюта цены|价格货币',
+to:'Convert to|اس کرنسی میں بدلیں|التحويل إلى|Конвертировать в|换算为',
+rate:'Exchange rate (editable)|ایکسچینج ریٹ (بدل سکتے ہیں)|سعر الصرف (قابل للتعديل)|Курс (можно изменить)|汇率（可修改）',
+res:'Result|نتیجہ|النتيجة|Результат|结果',
+be:'Break-even price|بریک ایون قیمت|سعر التعادل|Цена безубыточности|保本价',
+lines:'One buy per line: amount price|ہر لائن میں ایک خرید: رقم قیمت|عملية لكل سطر: المبلغ السعر|Покупка в строке: сумма цена|每行一笔：金额 价格',
+avg:'Average price|اوسط قیمت|متوسط السعر|Средняя цена|平均价',
+total:'Total|کل|الإجمالي|Итого|总计',
+assets:'Zakatable assets (held one lunar year)|قابلِ زکوٰۃ مال (ایک قمری سال)|الأموال الزكوية (حال عليها الحول)|Имущество под закят (1 лунный год)|应缴天课资产（持有一个农历年）',
+debt:'Debts due now|فوری واجب قرض|الديون المستحقة|Текущие долги|到期债务',
+nisab:'Nisab value today|آج کا نصاب|قيمة النصاب اليوم|Нисаб сегодня|今日起征额',
+zn:'Please confirm details with a scholar.|تفصیل کسی عالم سے تصدیق کر لیں۔|راجع أهل العلم في التفاصيل.|Уточните детали у учёного.|详情请咨询学者。',
+inc:'Income|آمدنی|الدخل|Доход|收入',
+pct:'Impermissible share % (from a scholar or screener)|ناجائز حصہ ٪ (عالم یا اسکرینر سے)|نسبة الدخل المحرم ٪|Доля запретного дохода %|不合规收入占比 %',
+cap:'Capital|سرمایہ|رأس المال|Капитал|本金',
+risk:'Risk %|رسک ٪|المخاطرة ٪|Риск %|风险 %',
+stop:'Stop-loss price|اسٹاپ لاس قیمت|سعر وقف الخسارة|Цена стоп-лосса|止损价',
+cost:'Cost|لاگت|التكلفة|Стоимость|成本',
+flags:'Warnings ticked|نشان زد خطرات|علامات التحذير|Отмечено рисков|警示项',
+score:'Score|اسکور|النتيجة|Счёт|得分'
+};
+const Q={
+fomo:['I do not understand this project|مجھے پروجیکٹ سمجھ نہیں|لا أفهم المشروع|Я не понимаю проект|我不了解这个项目','I am buying because price is pumping|قیمت بھاگ رہی ہے اس لیے خرید رہا ہوں|أشتري لأن السعر يقفز|Покупаю из-за роста цены|因为暴涨才买','Losing this money would hurt my needs|نقصان سے ضروریات متاثر ہوں گی|خسارته تضر باحتياجاتي|Потеря ударит по нуждам|亏掉会影响生活','I have no exit plan|نکلنے کا کوئی پلان نہیں|ليس لدي خطة خروج|Нет плана выхода|没有退出计划','I am using borrowed money|قرض کے پیسے لگا رہا ہوں|أستخدم مالاً مقترضاً|Это заёмные деньги|用借来的钱'],
+scam:['Guaranteed profit is promised|پکے منافع کا وعدہ|ربح مضمون|Гарантируют прибыль|承诺保本收益','You must bring new members|نئے لوگ لانے کی شرط|يشترط جلب أعضاء|Нужно приглашать людей|要求拉人头','Pressure to act now|فوراً کرنے کا دباؤ|ضغط للإسراع|Торопят|催促立即行动','Asks for seed phrase or password|سیڈ فریز یا پاس ورڈ مانگتے ہیں|يطلب العبارة السرية|Просят сид-фразу|索要助记词或密码','Team is unknown|ٹیم نامعلوم|الفريق مجهول|Команда неизвестна|团队匿名'],
+halal:['Income comes from interest|آمدنی سود سے ہے|الدخل من الربا|Доход от процентов|收入来自利息','It is used for gambling|جوئے میں استعمال|يستخدم في القمار|Связан с азартными играми|用于赌博','No real use or utility|کوئی اصل استعمال نہیں|لا منفعة حقيقية|Нет реальной пользы|没有实际用途','Trading it needs leverage or futures|لیوریج یا فیوچرز شامل|رافعة أو عقود آجلة|Плечо или фьючерсы|涉及杠杆或期货','Main business is prohibited|اصل کاروبار ناجائز|النشاط الأساسي محرم|Основной бизнес запрещён|主营业务不合规']};
+const Z=[['Spot trading means|اسپاٹ ٹریڈنگ کا مطلب|التداول الفوري يعني|Спот-торговля это|现货交易是指','Buying the actual asset|اصل اثاثہ خریدنا|شراء الأصل نفسه|Покупка самого актива|买入实际资产','Using leverage|لیوریج استعمال کرنا|استخدام الرافعة|Торговля с плечом|使用杠杆'],
+['A seed phrase should be|سیڈ فریز کو|العبارة السرية يجب|Сид-фразу нужно|助记词应当','Kept private|خفیہ رکھیں|أن تبقى سرية|Держать в тайне|保密','Sent to support|سپورٹ کو بھیجیں|أن ترسل للدعم|Отправить в поддержку|发给客服'],
+['Market cap is|مارکیٹ کیپ ہے|القيمة السوقية هي|Капитализация это|市值是','Price × circulating supply|قیمت × گردشی سپلائی|السعر × المعروض المتداول|Цена × монеты в обороте|价格 × 流通量','Price of one coin|ایک کوائن کی قیمت|سعر العملة الواحدة|Цена одной монеты|单个币价'],
+['DCA means|DCA کا مطلب|متوسط التكلفة يعني|DCA это|定投是指','Buying fixed amounts over time|وقفے سے مقررہ رقم کی خرید|شراء مبالغ ثابتة دورياً|Регулярные покупки на сумму|定期定额买入','Buying all at once|سب ایک ساتھ خریدنا|الشراء دفعة واحدة|Купить всё сразу|一次性买入'],
+['A stablecoin aims to|اسٹیبل کوائن کا مقصد|العملة المستقرة تهدف إلى|Стейблкоин стремится|稳定币旨在','Hold a steady value|قیمت مستحکم رکھنا|ثبات القيمة|Держать стабильную цену|保持价值稳定','Double every year|ہر سال دگنا ہونا|التضاعف سنوياً|Удваиваться за год|每年翻倍']];
+const $=i=>document.getElementById(i);
+let L=0;
+const pick=s=>s.split('|')[L], t=k=>pick(D[k]);
+const n=i=>Number($(i).value)||0, f=v=>v.toLocaleString('en',{maximumFractionDigits:6});
+const load=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const store=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+function el(tag,text,cls,parent=$('view')){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;parent.appendChild(e);return e}
+function field(id,key,type='number'){
+ const l=el('label',t(key)),i=el(type==='area'?'textarea':'input','','',l);
+ i.id=id;if(type!=='area'){i.type=type;if(type==='number'){i.step='any';i.min=0}}else i.rows=4;return i}
+function calc(fields,fn,note){
+ fields.forEach(k=>field(k,k));
+ const out=el('div',t('res'),'box');
+ $('view').oninput=()=>out.textContent=fn()||t('res');
+ if(note)el('p',t(note))}
+const CUR='USD PKR INR EUR GBP RUB JPY CNY SAR AED QAR OMR KWD BHD JOD IQD TRY IDR MYR BDT EGP'.split(' ');
+let rates=null;
+fetch('https://open.er-api.com/v6/latest/USD').then(r=>r.json()).then(d=>rates=d.rates).catch(()=>{});
+function profit(){
+ ['cur','to'].forEach(k=>{const s=el('select','', '',el('label',t(k)));s.id=k;CUR.forEach(c=>el('option',c,'',s))});
+ $('to').value='PKR';
+ ['qty','entry','exit','fee'].forEach(k=>field(k,k==='exit'?'exit':k));
+ field('rate','rate');
+ const setRate=()=>$('rate').value=rates?+(rates[$('to').value]/rates[$('cur').value]).toFixed(6):'';
+ setRate();$('cur').onchange=$('to').onchange=()=>{setRate();run()};
+ const out=el('div',t('res'),'box');
+ const a=el('a','Rates by Exchange Rate API');a.href='https://www.exchangerate-api.com';
+ function run(){const q=n('qty'),b=n('entry'),s=n('exit'),x=n('fee')/100,r=n('rate');
+  if(!b||x>=1){out.textContent=t('res');return}
+  let m=t('be')+': '+f(b*(1+x)/(1-x))+' '+$('cur').value;
+  if(q&&s){const p=q*s*(1-x)-q*b*(1+x);m+='\n'+t('res')+': '+f(p)+' '+$('cur').value;if(r)m+='\n≈ '+f(p*r)+' '+$('to').value}
+  out.textContent=m}
+ $('view').oninput=run}
+function journal(){
+ let a=[];try{a=JSON.parse(load('trades'))||[]}catch(e){}
+ const keep=()=>{store('trades',JSON.stringify(a));show()};
+ field('coin','coin','text');field('qty','qty');field('entry','entry');field('exit','exit');field('why','why','area');
+ el('button',t('save')).onclick=()=>{if(!$('coin').value||!n('qty')||!n('entry'))return;
+  a.unshift({date:new Date().toLocaleDateString('en-GB'),coin:$('coin').value,qty:n('qty'),entry:n('entry'),exit:$('exit').value===''?'':n('exit'),why:$('why').value});keep()};
+ el('button','CSV').onclick=()=>{const q=v=>'"'+String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')+'"';
+  const x=el('a','');x.href=URL.createObjectURL(new Blob(['\ufeff'+[['date','coin','qty','entry','exit','why'],...a.map(o=>[o.date,o.coin,o.qty,o.entry,o.exit,o.why])].map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));x.download='trades.csv';x.click()};
+ let sum=0;
+ a.forEach((o,i)=>{const p=o.exit===''?null:(o.exit-o.entry)*o.qty;sum+=p||0;
+  const b=el('div',o.coin+' | '+o.date+'\n'+o.qty+' @ '+o.entry+' → '+(o.exit===''?'…':o.exit)+(p===null?'':'\n'+f(p))+'\n'+o.why,'box');
+  if(p===null)el('button',t('close'),'',b).onclick=()=>{const v=prompt(t('exit'));if(v&&Number(v)>=0){o.exit=Number(v);keep()}};
+  el('button',t('del'),'',b).onclick=()=>{if(confirm(t('del')+'?')){a.splice(i,1);keep()}}});
+ el('div',t('total')+': '+f(sum),'box')}
+function checks(k){
+ const out=el('div',t('flags')+': 0/5','box');
+ Q[k].forEach(q=>{const l=el('label','','chk'),c=el('input','','',l);c.type='checkbox';l.append(pick(q))});
+ $('view').onchange=()=>out.textContent=t('flags')+': '+$('view').querySelectorAll(':checked').length+'/5'}
+function quiz(){
+ const got=[];const out=el('div',t('score')+': 0/5','box');
+ Z.forEach((q,i)=>{el('p',pick(q[0]));
+  (i%2?[2,1]:[1,2]).forEach(j=>{const l=el('label','','chk'),r=el('input','','',l);r.type='radio';r.name='q'+i;l.append(pick(q[j]));
+   r.onchange=()=>{got[i]=j===1;out.textContent=t('score')+': '+got.filter(Boolean).length+'/5'}})})}
+const T={
+journal,pl:profit,
+dca:()=>{field('lines','lines','area');const out=el('div',t('res'),'box');
+ $('view').oninput=()=>{let m=0,u=0;$('lines').value.split('\n').forEach(s=>{const [x,p]=s.trim().split(/\s+/).map(Number);if(x>0&&p>0){m+=x;u+=x/p}});
+  out.textContent=u?t('total')+': '+f(m)+'\n'+t('qty')+': '+f(u)+'\n'+t('avg')+': '+f(m/u):t('res')}},
+zakat:()=>calc(['assets','debt','nisab'],()=>{const w=n('assets')-n('debt');return n('nisab')&&t('res')+': '+f(w>=n('nisab')?w*.025:0)},'zn'),
+pur:()=>calc(['inc','pct'],()=>t('res')+': '+f(n('inc')*Math.min(n('pct'),100)/100)),
+size:()=>calc(['cap','risk','entry','stop'],()=>{const d=n('entry')-n('stop');if(d<=0||!n('stop'))return'';
+ const u=Math.min(n('cap')*n('risk')/100/d,n('cap')/n('entry'));return t('qty')+': '+f(u)+'\n'+t('cost')+': '+f(u*n('entry'))}),
+fomo:()=>checks('fomo'),scam:()=>checks('scam'),halal:()=>{checks('halal');el('p',t('zn'))},quiz};
+function show(){const v=$('view');v.textContent='';v.oninput=v.onchange=null;T[$('tool').value]()}
+function lang(){
+ L=+$('lang').value;store('lang',L);
+ document.documentElement.lang=['en','ur','ar','ru','zh'][L];document.documentElement.dir=L===1||L===2?'rtl':'ltr';
+ $('h').textContent=t('title');$('ch').textContent=t('join');$('share').textContent=t('share');
+ const s=$('tool'),cur=s.value||'journal';s.textContent='';
+ Object.keys(T).forEach(k=>el('option',t(k),'',s).value=k);s.value=cur;show()}
+$('lang').value=load('lang')||0;$('lang').onchange=lang;$('tool').onchange=show;
+$('share').onclick=()=>navigator.clipboard.writeText(location.href).then(()=>$('share').textContent='✓');
+lang();
+</script>
+</body>
+</html>
